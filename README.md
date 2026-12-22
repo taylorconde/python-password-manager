@@ -1,5 +1,7 @@
 # Password Manager
 
+[![CI](https://github.com/taylorconde/python-password-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/taylorconde/python-password-manager/actions/workflows/ci.yml)
+
 Aplicação desktop em Python para estudo de interface gráfica com Tkinter, geração de senhas e criptografia básica de credenciais.
 
 > **Aviso:** este projeto tem finalidade educacional. Não use para armazenar senhas reais sem revisar segurança, persistência e tratamento de erros.
@@ -38,12 +40,14 @@ Fluxo atual da aplicação:
 ## Estrutura
 
 ```text
-day_29/
+python-password-manager/
 ├── encryption_service.py   # Derivação de chave, salt e criptografia
 ├── main.py                 # Regras principais da aplicação
 ├── password.py             # Geração de senhas
 ├── service_interface.py    # Telas de login e cadastro
 ├── test_encrypt.py         # Teste manual do serviço de criptografia
+├── requirements.txt        # Dependências
+├── .github/workflows/      # CI (GitHub Actions)
 ├── logo.png                # Logo exibida na interface
 └── README.md               # Documentação
 ```
@@ -53,7 +57,7 @@ day_29/
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install cryptography pyperclip
+pip install -r requirements.txt
 python main.py
 ```
 
@@ -76,9 +80,23 @@ python test_encrypt.py
 ## Limitações atuais
 
 - Os dados são armazenados em `data.json`, sem estrutura robusta ou controle de concorrência.
-- O projeto ainda não possui suíte de testes automatizados.
+- O CI executa apenas o teste manual de criptografia; ainda não há suíte de testes automatizados.
 - As validações ainda são básicas.
 - A aplicação precisa de revisão de segurança antes de qualquer uso real.
+
+## Modelo de segurança
+
+O que já está protegido e o que ainda falta, do ponto de vista de quem fosse levar isso para produção:
+
+| Ponto | Situação atual | Melhoria |
+| --- | --- | --- |
+| Derivação de chave | PBKDF2-HMAC-SHA256, 100 mil iterações, salt aleatório de 16 bytes | Aumentar iterações ou migrar para Argon2id |
+| Criptografia | Fernet (AES-128-CBC + HMAC-SHA256) por senha | Adequado para o escopo |
+| Senha mestra | Qualquer senha é aceita no login; o erro só aparece ao descriptografar | Guardar um verificador e validar no login |
+| Gerador de senhas | `random.sample`, que não é criptograficamente seguro e não repete caracteres | Usar o módulo `secrets` |
+| Área de transferência | A senha gerada fica copiada indefinidamente | Limpar o clipboard após alguns segundos |
+| Confirmação de cadastro | A senha aparece em texto claro na caixa de diálogo | Mascarar a senha |
+| Armazenamento | `.salt` e `data.json` no diretório do projeto, ignorados pelo Git | Diretório do usuário com permissão `600` |
 
 ## Próximos passos
 
